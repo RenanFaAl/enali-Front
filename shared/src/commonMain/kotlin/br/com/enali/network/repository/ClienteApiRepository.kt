@@ -1,48 +1,46 @@
-package br.com.enali.network.services
+package br.com.enali.network.repository
 
 import br.com.enali.network.EnaliConfig
 import br.com.enali.network.EnaliHttpClientFactory
-import br.com.enali.network.dto.AdminAtualizarRequest
-import br.com.enali.network.dto.AdminCadastroRequest
-import br.com.enali.network.dto.AdminPerfilResponse
 import br.com.enali.network.dto.AlterarSenhaRequest
+import br.com.enali.network.dto.ClienteAtualizarRequest
+import br.com.enali.network.dto.ClientePerfilResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.patch
-import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 
-class AdminApiService(
+class ClienteApiRepository(
     private val httpClient: HttpClient,
     private val baseUrl: String = EnaliConfig.BASE_URL
 ) {
-    suspend fun buscarMeusDados(token: String): Result<AdminPerfilResponse> =
+    suspend fun buscarMeusDados(token: String): Result<ClientePerfilResponse> =
         EnaliHttpClientFactory.executarRequisicao {
-            val response = httpClient.get("$baseUrl/admin/me") {
+            val response = httpClient.get("$baseUrl/clientes/me") {
                 header(HttpHeaders.Authorization, "Bearer $token")
             }
             EnaliHttpClientFactory.validarResposta(response)
-            response.body<AdminPerfilResponse>()
+            response.body<ClientePerfilResponse>()
         }
 
     suspend fun atualizarMeusDados(
         token: String,
-        request: AdminAtualizarRequest
-    ): Result<AdminPerfilResponse> =
+        request: ClienteAtualizarRequest
+    ): Result<ClientePerfilResponse> =
         EnaliHttpClientFactory.executarRequisicao {
-            val response = httpClient.put("$baseUrl/admin/me") {
+            val response = httpClient.put("$baseUrl/clientes/me") {
                 header(HttpHeaders.Authorization, "Bearer $token")
                 contentType(ContentType.Application.Json)
                 setBody(request)
             }
             EnaliHttpClientFactory.validarResposta(response)
-            response.body<AdminPerfilResponse>()
+            response.body<ClientePerfilResponse>()
         }
 
     suspend fun alterarMinhaSenha(
@@ -50,25 +48,11 @@ class AdminApiService(
         request: AlterarSenhaRequest
     ): Result<Unit> =
         EnaliHttpClientFactory.executarRequisicao {
-            val response = httpClient.patch("$baseUrl/admin/me/senha") {
+            val response = httpClient.patch("$baseUrl/clientes/me/senha") {
                 header(HttpHeaders.Authorization, "Bearer $token")
                 contentType(ContentType.Application.Json)
                 setBody(request)
             }
             EnaliHttpClientFactory.validarResposta(response)
-        }
-
-    suspend fun criarAdministrador(
-        token: String,
-        request: AdminCadastroRequest
-    ): Result<AdminPerfilResponse> =
-        EnaliHttpClientFactory.executarRequisicao {
-            val response = httpClient.post("$baseUrl/admin") {
-                header(HttpHeaders.Authorization, "Bearer $token")
-                contentType(ContentType.Application.Json)
-                setBody(request)
-            }
-            EnaliHttpClientFactory.validarResposta(response)
-            response.body<AdminPerfilResponse>()
         }
 }
